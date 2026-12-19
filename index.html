@@ -616,6 +616,8 @@ footer{border-top:1px solid var(--border-default);padding:48px 0 40px}
 .cat span{display:none}
 .cat-img img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:720px){#view-home > section.sx-cats{padding:0 0 80px !important}}
+.f-group input.f-etc{margin-top:8px}
+.f-etc[hidden]{display:none !important}
 </style>
 </head>
 <body>
@@ -904,6 +906,7 @@ footer{border-top:1px solid var(--border-default);padding:48px 0 40px}
               <button type="button" class="chip" aria-pressed="false">기타</button>
             </div>
             <input type="hidden" name="interest" id="interest-value">
+            <input type="text" class="f-etc" id="interest-etc" name="interest_etc" maxlength="50" placeholder="어떤 운동인지 적어주세요 (선택)" aria-label="기타 관심 운동 (선택)" hidden>
           </div>
           <label class="f-agree">
             <input type="checkbox" required>
@@ -1047,6 +1050,7 @@ footer{border-top:1px solid var(--border-default);padding:48px 0 40px}
               <select id="pt-category" name="category" required>
                 <option value="">선택해주세요</option><option>헬스 / 피트니스</option><option>크로스핏</option><option>필라테스</option><option>요가</option><option>클라이밍</option><option>복싱 / 격투기</option><option>수영</option><option>라켓류</option><option>골프</option><option>하이록스</option><option>F45</option><option>바레</option><option>기타</option>
               </select>
+              <input type="text" class="f-etc" id="pt-category-etc" name="category_etc" maxlength="50" placeholder="운동 종류를 적어주세요 (선택)" aria-label="기타 운동 종류 (선택)" hidden>
             </div>
           </div>
           <div class="f-row">
@@ -1769,7 +1773,8 @@ function bindForm(formId, successId, table, buildRow) {
   });
 }
 bindForm('prereg-form', 'prereg-success', 'reservations', f => {
-  const picked = (f.get('interest') || '').split(', ').filter(Boolean);
+  const etc = (f.get('interest_etc') || '').trim();
+  const picked = (f.get('interest') || '').split(', ').filter(Boolean).map(v => v === '기타' && etc ? '기타: ' + etc : v);
   return {
     name: f.get('name'),
     phone: f.get('phone'),
@@ -1780,7 +1785,7 @@ bindForm('prereg-form', 'prereg-success', 'reservations', f => {
 });
 bindForm('partner-form', 'partner-success', 'partner_inquiries', f => ({
   facility_name: f.get('facility'),
-  category: f.get('category'),
+  category: f.get('category') === '기타' && (f.get('category_etc') || '').trim() ? '기타: ' + f.get('category_etc').trim() : f.get('category'),
   location: f.get('region'),
   manager_name: f.get('manager'),
   phone: f.get('phone'),
@@ -1798,6 +1803,22 @@ bindForm('partner-form', 'partner-success', 'partner_inquiries', f => ({
     const on = chip.classList.toggle('active');
     chip.setAttribute('aria-pressed', on);
     hidden.value = [...wrap.querySelectorAll('.chip.active')].map(c => c.textContent.trim()).join(', ');
+    if (chip.textContent.trim() === '기타') {
+      const etc = document.getElementById('interest-etc');
+      etc.hidden = !on;
+      if (on) etc.focus(); else etc.value = '';
+    }
+  });
+})();
+/* ===== 입점 신청: 운동 종류 '기타' 선택 시 입력칸 ===== */
+(function () {
+  const sel = document.getElementById('pt-category');
+  const etc = document.getElementById('pt-category-etc');
+  if (!sel || !etc) return;
+  sel.addEventListener('change', () => {
+    const on = sel.value === '기타';
+    etc.hidden = !on;
+    if (on) etc.focus(); else etc.value = '';
   });
 })();
 
